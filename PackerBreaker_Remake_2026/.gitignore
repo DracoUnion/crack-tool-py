@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Generated test fixtures (rebuilt by tests/make_fixtures.py)
+tests/fixtures/
+
+# Unpacking artifacts / scratch
+analysis/
+*.unpacked.exe
+_tools/
+_*.py

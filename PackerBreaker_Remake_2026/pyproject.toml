@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "packerbreaker-remake"
+version = "2.0.1"
+description = "PackerBreaker Remake 2.0.1 — packer detection / unpacking frontend (pegasus Unicorn engine) — Python CLI port"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Educational / reverse-engineering use" }
+authors = [{ name = "wizardforcel" }]
+dependencies = [
+    "pefile>=2023.2.7",
+    "unicorn>=2.0.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[project.scripts]
+pb2 = "pb2.cli:main"
+
+[tool.setuptools]
+packages = ["pb2"]
+
+[tool.setuptools.package-data]
+pb2 = ["data/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
