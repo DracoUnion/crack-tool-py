@@ -34,6 +34,7 @@ PEiD_0.96_加强版\\PEID.exe  ->  Python CLI 重写版
 import argparse
 import ctypes
 import json
+import mmap
 import os
 import struct
 import sys
@@ -434,22 +435,43 @@ def default_db() -> UserDb:
 # ===================== 检测入口 =====================
 def identify_pe(path: str, db: Optional[UserDb] = None,
                 report_all: bool = False) -> dict:
-    """对单个 PE 文件做壳/编译器检测, 返回结构化结果字典。"""
+    """对单个 PE 文件做壳/编译器检测, 返回结构化结果字典。
+
+    使用 mmap 只读映射目标文件, 而非一次性读入内存: 大体积 EXE 只按需分页
+    加载, 显著降低内存占用与首屏加载耗时。映射在扫描结束后关闭。
+    """
     try:
-        with open(path, "rb") as fh:
-            data = fh.read()
+        fh = open(path, "rb")
     except OSError as exc:
         return {"file": path, "error": f"无法读取文件: {exc}", "detected": False}
 
-    pe = parse_pe(data, path)
-    if not pe.is_pe:
-        return {"file": path, "error": pe.error or "未知 PE 解析错误",
-                "detected": False, "is_pe": False}
+    # 空文件无法 mmap, 退化为普通读取 (内容为空, 后续会判定为非 PE)
+    try:
+        if os.fstat(fh.fileno()).st_size == 0:
+            data: object = b""
+            mapping = None
+        else:
+            mapping = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            data = mapping
+    except (OSError, ValueError) as exc:
+        fh.close()
+        return {"file": path, "error": f"无法映射文件: {exc}", "detected": False}
 
-    if db is None:
-        db = default_db()
+    try:
+        pe = parse_pe(data, path)  # type: ignore[arg-type]
+        if not pe.is_pe:
+            return {"file": path, "error": pe.error or "未知 PE 解析错误",
+                    "detected": False, "is_pe": False}
 
-    results = scan(data, pe, db, report_all=report_all)
+        if db is None:
+            db = default_db()
+
+        results = scan(data, pe, db, report_all=report_all)  # type: ignore[arg-type]
+    finally:
+        if mapping is not None:
+            # 先关闭映射再关闭底层文件; 此时已无对映射的切片/引用残留
+            mapping.close()
+        fh.close()
 
     if results:
         detected = True
