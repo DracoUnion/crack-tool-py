@@ -45,6 +45,7 @@ StudPE\\Stud_PE.exe  ->  Python CLI 重写版
   python main.py Stud_PE.exe report out.txt
 """
 
+import mmap
 import os
 import struct
 import sys
@@ -674,7 +675,10 @@ def main():
         print("错误: 找不到文件: %s" % target, file=sys.stderr)
         return EXIT_FAILURE
     with open(target, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     try:
         pe = PeFile(data)
     except ValueError as e:

@@ -28,6 +28,7 @@ BinaryNinjaPersonal_Windows_3.1.3469\binaryninja.exe  ->  Python CLI 重写版
 `python main.py <二进制文件> [选项]` 运行.
 """
 
+import mmap
 import os
 import sys
 import struct
@@ -434,7 +435,10 @@ def analyze_binary(file_path):
         return 1
 
     with open(file_path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
 
     pe = PeHeader(data)
     print_full_analysis(data, pe)
@@ -470,7 +474,10 @@ def main():
                 pass
 
     with open(file_path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
 
     pe = PeHeader(data)
 

@@ -77,6 +77,7 @@ unpack : 产出脱壳 PE。原工具是 in-process 重建 (无外部进程/无�
   python main.py <file.exe> [detect|info|unpack] [--json] [-h]
 """
 
+import mmap
 import argparse
 import json
 import math
@@ -550,7 +551,10 @@ def run_and_dump(src_path: str, out_path: str) -> dict:
     try:
         k32.WaitForSingleObject(pi.hProcess, 1500)      # 等待 UPX 桩解压完成
         with open(src_path, "rb") as fh:
-            data = fh.read()
+            try:
+                data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = fh.read()
         pe = parse_pe(data, src_path)
         size = pe.size_of_image or 0x1000
         base = pe.image_base
@@ -648,7 +652,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_SUCCESS
     try:
         with open(a.target, "rb") as fh:
-            data = fh.read()
+            try:
+                data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = fh.read()
     except OSError as e:
         print("[!] cannot read %s: %s" % (a.target, e))
         return EXIT_FAILURE

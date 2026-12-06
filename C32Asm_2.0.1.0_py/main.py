@@ -28,6 +28,7 @@ C32Asm_2.0.1.0\\C32Asm.exe  ->  Python CLI 重写版
 `python main.py [源文件] [选项]` 运行.
 """
 
+import mmap
 import os
 import sys
 
@@ -882,7 +883,10 @@ def disasm_file(path: str) -> list[str]:
     完全基于反编译逻辑实现, 不依赖 capstone.
     """
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
 
     lines: list[str] = []
     ctx = DisasmContext(data, base=0x400000)

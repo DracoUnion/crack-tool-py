@@ -9,6 +9,7 @@ EasyRecovery 12 — Python CLI rewrite
 文件片段提取出来。纯 Python 标准库实现，无第三方依赖。
 """
 
+import mmap
 import argparse
 import json
 import os
@@ -42,7 +43,10 @@ def scan(path):
         print("Error: file not found: %s" % path, file=sys.stderr)
         sys.exit(1)
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     hits = []
     for ext, desc, sig in SIGNATURES:
         start = 0
@@ -86,7 +90,10 @@ def cmd_carve(args):
     count = 0
     n = max(1, args.chunk)
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     for off, ext, desc in hits:
         piece = data[off:off + n]
         if not piece:

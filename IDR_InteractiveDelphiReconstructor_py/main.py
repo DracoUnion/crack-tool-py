@@ -29,6 +29,7 @@ IDR_InteractiveDelphiReconstructor\\Idr.exe  ->  Python CLI 重写版
     python main.py <目标文件> [选项]
 """
 
+import mmap
 import os
 import re
 import struct
@@ -1644,7 +1645,10 @@ def main():
         opts["output"] = "{}_project".format(base)
 
     with open(target, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
 
     pe = PeFile(data)
     return analyze(pe, opts, quiet=opts["quiet"])

@@ -37,6 +37,7 @@ VBDecompilerPro_11.5_CrackedBy_GautamGreat\\VB Decompiler.exe  ->  Python CLI �
     6. 字符串抽取 / 十六进制转储 / 工程骨架导出
 """
 
+import mmap
 import os
 import sys
 
@@ -600,7 +601,10 @@ def main():
         return EXIT_FAILURE
 
     with open(target, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
 
     try:
         pe = PeFile(data)

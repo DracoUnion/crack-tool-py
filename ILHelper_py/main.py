@@ -45,6 +45,7 @@ ILHelper 是 IL 字节编辑器：读取 .NET 方法的 IL 字节并解码为助
 无第三方依赖，纯标准库。
 """
 
+import mmap
 import argparse
 import sys
 
@@ -259,7 +260,10 @@ def main(argv=None):
 
     if args.file:
         with open(args.file, "rb") as f:
-            data = f.read()
+            try:
+                data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = f.read()
     elif args.hex:
         try:
             data = parse_hex(args.hex)

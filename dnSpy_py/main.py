@@ -52,6 +52,7 @@ dnSpy — Python CLI rewrite
 无第三方依赖，纯标准库。
 """
 
+import mmap
 import argparse
 import os
 import sys
@@ -72,7 +73,10 @@ def is_dotnet(path):
     """若为 .NET 程序集返回 (True, clr_info)，否则 (False, None)。"""
     try:
         with open(path, "rb") as f:
-            data = f.read()
+            try:
+                data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = f.read()
     except OSError:
         return False, None
     if len(data) < 0x40 or data[0:2] != b"MZ":

@@ -23,6 +23,7 @@ ILByteDecoder 2.1 — Python CLI rewrite
     IL_0003: ret
 """
 
+import mmap
 import argparse
 import struct
 import sys
@@ -269,7 +270,10 @@ def main(argv=None):
 
     if args.file:
         with open(args.file, "rb") as f:
-            data = f.read()
+            try:
+                data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = f.read()
     elif args.hex:
         try:
             data = parse_hex(args.hex)

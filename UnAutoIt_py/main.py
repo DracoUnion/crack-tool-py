@@ -69,6 +69,7 @@ UnAutoIt -> Python CLI 重写版 (AutoIt3 编译脚本脱壳 / 反编译)
   -h,--help 帮助
 """
 
+import mmap
 import argparse
 import json
 import os
@@ -321,7 +322,10 @@ def find_embedded(data: bytes) -> List[EmbeddedFile]:
 # ===================== 顶层分析 =====================
 def load(path: str) -> AutoItFile:
     with open(path, "rb") as fh:
-        data = fh.read()
+        try:
+            data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = fh.read()
     af = AutoItFile(path=path, data=data)
     af.blocks = find_script_blocks(data)
     if af.blocks:

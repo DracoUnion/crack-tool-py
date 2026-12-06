@@ -22,6 +22,7 @@ Mpress .Net Unpacker (by COB - cob_rce@hotmail.com) — Python CLI rewrite
 与原始 unsafe 指针代码完全一致的位级行为（半字节 nibble 状态机）。
 """
 
+import mmap
 import argparse
 import os
 import struct
@@ -196,7 +197,10 @@ def lz(c, l):
 # ---------------------------------------------------------------------------
 def lf(fn):
     with open(fn, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     total = len(data)
     if total < 0x40:
         return False, None

@@ -97,6 +97,7 @@ Loader, 提供 内存补丁 + 静态补丁 + 地址换算 + 注册表/等待/Spl
 运行环境: Windows (ctypes/winreg); 纯解析子命令 (info) 跨平台。
 """
 
+import mmap
 import argparse
 import json
 import os
@@ -254,7 +255,10 @@ class PE:
 
 def load_pe(path):
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     return PE(data, path)
 
 

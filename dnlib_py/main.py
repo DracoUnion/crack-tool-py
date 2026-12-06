@@ -18,6 +18,7 @@ CLI（演示/测试引擎）：
 无第三方依赖，纯标准库。
 """
 
+import mmap
 import argparse
 import struct
 import sys
@@ -546,7 +547,10 @@ def read_il(code):
 
 def load(path):
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     pe = PEImage(data)
     md = Metadata(pe)
     return pe, md

@@ -95,6 +95,7 @@ Enigma Virtual Box 会把一组文件打包进宿主 EXE 的一个虚拟文件�
   -h,--help 帮助
 """
 
+import mmap
 import argparse
 import json
 import os
@@ -179,7 +180,10 @@ class PeFile:
 
 def parse_pe(path: str) -> PeFile:
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     if len(data) < 0x40 or data[:2] != b"MZ":
         raise PeError("不是有效的 PE 文件 (缺少 MZ 头)")
     e_lfanew = struct.unpack_from("<I", data, 0x3C)[0]

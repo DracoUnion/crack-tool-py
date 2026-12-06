@@ -118,6 +118,7 @@ Molebox Virtualization Studio Unpacker 0.65 (demoleition.exe)  ->  Python CLI �
     -h,--help   帮助
 """
 
+import mmap
 import argparse
 import hashlib
 import json
@@ -634,7 +635,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_SUCCESS
     try:
         with open(a.target, "rb") as fh:
-            data = fh.read()
+            try:
+                data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = fh.read()
     except OSError as e:
         print("[!] cannot read %s: %s" % (a.target, e))
         return EXIT_FAILURE

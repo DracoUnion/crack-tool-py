@@ -66,6 +66,7 @@ PROTECTION / METHOD (read this)
 The shipped Baymax.exe is protected with Themida/WinLicense (sections ".themida"
 / ".boot", VM-based).  The IDA disassembly (ida_out/t03.exe.asm) is therefore
 NOT the program logic -- it is the Themida virtual-machine bytecode plus the PE
+import mmap
 import table (kernel32/USER32/GDI32/COMDLG32/ADVAPI32/SHELL32/ole32/OLEAUT32/
 SHLWAPI/COMCTL32) and a handful of stubs.  The VM itself was NOT disassembled.
 
@@ -418,7 +419,10 @@ class PEImage(object):
 
 def load_pe(path):
     with open(path, "rb") as f:
-        data = f.read()
+        try:
+            data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+        except ValueError:
+            data = f.read()
     return PEImage(data, path), data
 
 

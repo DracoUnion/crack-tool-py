@@ -76,6 +76,7 @@ CoolDumpper (loader.exe)  ->  Python CLI 重写版
   -h,--help 帮助
 """
 
+import mmap
 import argparse
 import json
 import math
@@ -351,7 +352,10 @@ def run_and_dump(src_path: str, out_path: str, wait_ms: int = 1500,
         k32.SuspendThread(pi.hThread)
 
         with open(src_path, "rb") as fh:
-            data = fh.read()
+            try:
+                data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = fh.read()
         pe = parse_pe(data, src_path)
         size = pe.size_of_image or 0x1000
         base = pe.image_base
@@ -466,7 +470,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_SUCCESS
     try:
         with open(a.target, "rb") as fh:
-            data = fh.read()
+            try:
+                data = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
+            except ValueError:
+                data = fh.read()
     except OSError as e:
         print("[!] cannot read %s: %s" % (a.target, e))
         return EXIT_FAILURE
