@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netreactor-py"
+version = "6.8.0.0"
+description = "Python CLI port of .NET Reactor — assembly protection, obfuscation, MSIL engine, and licensing."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Eziriz" }]
+license = { text = "Proprietary" }
+keywords = [".net", "obfuscator", "reactor", "msil", "cil", "protection"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+netreactor = "netreactor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["netreactor*"]
